@@ -170,7 +170,9 @@
     empty.hidden = list.length > 0;
     if (!list.length) {
       empty.textContent = state.tasks.length === 0
-        ? 'No tasks yet. Tap + to add the first one.'
+        ? (state.members.length === 0
+          ? 'No tasks yet. Tap + to add the first one. Tip: use the Team button to add your names so tasks can be assigned.'
+          : 'No tasks yet. Tap + to add the first one.')
         : `Nothing in “${LABELS.status[state.tab]}” for this filter.`;
     }
   }
@@ -289,9 +291,6 @@
   // ---------- boot ----------
   async function boot() {
     await refresh(true);
-    if (state.members.length === 0) {
-      $('#teamBtn').click(); // first run: ask for the team names
-    }
     setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
     window.addEventListener('online', () => refresh(true));

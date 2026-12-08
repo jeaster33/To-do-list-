@@ -10,6 +10,8 @@ Works in any browser and installs as an app on phones and desktops (PWA). Everyo
 
 ## Features
 
+- No login or sign-up: open the link and start working straight away
+
 - Title, details, category (hardware, software, network, account, email, printer, ERP, other), priority, assignee, requester, due date
 - One-tap move between Upcoming → Current → Done
 - Filter by team member, full-text search, overdue / due-today highlighting

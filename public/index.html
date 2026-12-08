@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>IT Support To-Do</title>
+  <meta name="description" content="Shared to-do list for the IT support team: current, upcoming and completed work.">
+  <meta name="theme-color" content="#74CBCD">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="IT To-Do">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="icons/icon.svg" alt="" width="32" height="32">
+        <div>
+          <h1>IT Support To-Do</h1>
+          <p class="brand-sub">Current · upcoming · completed work</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="me-picker">
+          <span>Working as</span>
+          <select id="meSelect" aria-label="Working as"></select>
+        </label>
+        <button class="btn btn-ghost" id="teamBtn" type="button" title="Team members">Team</button>
+        <span class="sync" id="syncState" title="Connection">● live</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist" aria-label="Task lists">
+      <button class="tab" role="tab" data-status="current" aria-selected="true">Current <span class="count" id="count-current">0</span></button>
+      <button class="tab" role="tab" data-status="upcoming">Upcoming <span class="count" id="count-upcoming">0</span></button>
+      <button class="tab" role="tab" data-status="done">Done <span class="count" id="count-done">0</span></button>
+    </nav>
+
+    <section class="toolbar">
+      <input type="search" id="search" placeholder="Search title, details, requester…" aria-label="Search tasks">
+      <div class="chips" id="assigneeChips" aria-label="Filter by assignee"></div>
+    </section>
+
+    <section id="list" class="list" aria-live="polite"></section>
+    <p class="empty" id="empty" hidden></p>
+  </main>
+
+  <button class="fab" id="addBtn" type="button" aria-label="Add task">+</button>
+
+  <!-- Task dialog -->
+  <dialog id="taskDialog" class="dialog">
+    <form id="taskForm" method="dialog">
+      <h2 id="dialogTitle">New task</h2>
+      <input type="hidden" name="id">
+      <label>Title
+        <input name="title" required maxlength="200" placeholder="e.g. Replace laptop battery for Finance" autocomplete="off">
+      </label>
+      <label>Details
+        <textarea name="details" rows="3" maxlength="4000" placeholder="Steps, ticket number, notes…"></textarea>
+      </label>
+      <div class="grid2">
+        <label>Status
+          <select name="status">
+            <option value="upcoming">Upcoming</option>
+            <option value="current">Current</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
+        <label>Priority
+          <select name="priority">
+            <option value="low">Low</option>
+            <option value="normal" selected>Normal</option>
+            <option value="high">High</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </label>
+        <label>Category
+          <select name="category">
+            <option value="hardware">Hardware</option>
+            <option value="software">Software</option>
+            <option value="network">Network</option>
+            <option value="account">Account / access</option>
+            <option value="email">Email</option>
+            <option value="printer">Printer</option>
+            <option value="erp">ERP</option>
+            <option value="other" selected>Other</option>
+          </select>
+        </label>
+        <label>Assignee
+          <select name="assignee" id="assigneeSelect"></select>
+        </label>
+        <label>Requested by
+          <input name="requester" maxlength="120" placeholder="User / department" autocomplete="off">
+        </label>
+        <label>Due date
+          <input name="dueDate" type="date">
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-danger" id="deleteBtn" hidden>Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Team dialog -->
+  <dialog id="teamDialog" class="dialog">
+    <form id="teamForm" method="dialog">
+      <h2>Team members</h2>
+      <p class="hint">One name per line. These appear in the “Working as” and “Assignee” lists.</p>
+      <textarea name="members" rows="5" placeholder="Aiman&#10;Siti&#10;Farid"></textarea>
+      <div class="dialog-actions">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="teamCancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

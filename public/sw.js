@@ -1,6 +1,6 @@
 /* Service worker: caches the app shell so the app opens instantly / offline.
    API calls always go to the network (data must stay shared and fresh). */
-const CACHE = 'it-todo-shell-v5';
+const CACHE = 'it-todo-shell-v6';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './store.js', './config.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

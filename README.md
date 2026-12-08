@@ -3,7 +3,7 @@
 A simple shared to-do list for a small IT support team (3–4 people). It tracks:
 
 - **Current** – work in progress right now
-- **On hold** – work that is paused or waiting on something, each with a reason
+- **Pending** – work that is paused or waiting on something, each with a reason
 - **Done** – completed work (history, searchable)
 
 Works in any browser and installs as an app on phones and desktops (PWA). Everyone sees the same list; changes from teammates appear within a few seconds.
@@ -13,7 +13,7 @@ Works in any browser and installs as an app on phones and desktops (PWA). Everyo
 - No login or sign-up: open the link and start working straight away
 
 - Title, details, category (Sage, Exact, network, account, email, printer, ERP, other), priority, assignee, requester, due date
-- One-tap move between On hold → Current → Done; putting a task on hold asks for the reason, shown on the card
+- One-tap move between Pending → Current → Done; marking a task pending asks for the reason, shown on the card
 - Filter by team member, full-text search, overdue / due-today highlighting
 - “Working as” picker so each person's edits are attributed
 - Team list managed inside the app (Team button)

@@ -1,6 +1,6 @@
-# IT Support To-Do
+# ERP To-Do
 
-A simple shared to-do list for a small IT support team (3–4 people). It tracks:
+A simple shared to-do list for a small ERP support team (3–4 people). It tracks:
 
 - **Current** – work in progress right now
 - **Pending** – work that is paused or waiting on something, each with a reason

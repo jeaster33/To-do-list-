@@ -141,5 +141,5 @@ app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] })
 
 loadDb();
 app.listen(PORT, () => {
-  console.log(`IT Support To-Do running on http://localhost:${PORT}`);
+  console.log(`ERP To-Do running on http://localhost:${PORT}`);
 });

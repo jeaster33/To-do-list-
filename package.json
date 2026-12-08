@@ -1,7 +1,7 @@
 {
-  "name": "it-support-todo",
+  "name": "erp-todo",
   "version": "1.0.0",
-  "description": "Simple shared to-do list for a small IT support team (web + installable PWA)",
+  "description": "Simple shared to-do list for a small ERP support team (web + installable PWA)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

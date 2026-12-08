@@ -1,4 +1,4 @@
-/* IT Support To-Do – front-end logic (vanilla JS, no build step) */
+/* ERP To-Do – front-end logic (vanilla JS, no build step) */
 import { createStore } from './store.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);

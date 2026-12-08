@@ -167,3 +167,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .brand-sub { display: none; }
   .tab { font-size: 0.85rem; padding: 10px 4px; }
 }
+
+/* When the header wraps to two rows (phones / narrow windows), keep "Working as"
+   on the left and push Team + live status to the right edge. */
+@media (max-width: 720px) {
+  .topbar-actions { width: 100%; }
+  .me-picker { margin-right: auto; }
+}

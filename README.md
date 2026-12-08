@@ -32,11 +32,32 @@ Set `PORT` or `DATA_DIR` environment variables to change the port or where `db.j
 
 ## Deploy (so the team can use it anywhere)
 
-Any Node host works (Render, Railway, Fly.io, a small VPS, or an office server):
+The task data is one JSON file, so the host must give the app a **persistent volume** and `DATA_DIR` must point at it. Without that, every redeploy wipes the list.
 
-1. Push this repo to GitHub.
-2. Create a new web service from the repo. Build command: `npm install`. Start command: `npm start`.
-3. Make sure the host gives you a persistent disk/volume and point `DATA_DIR` at it, otherwise `db.json` resets on each deploy.
+### Railway (recommended, ~5 minutes)
+
+1. Go to <https://railway.app>, sign in with GitHub.
+2. **New Project** → **Deploy from GitHub repo** → choose this repo. Railway reads `railway.json` and starts the app.
+3. Open the service → **Variables** → add `DATA_DIR` = `/data`.
+4. Service → **Settings** → **Volumes** → **Add Volume**, mount path `/data`.
+5. Service → **Settings** → **Networking** → **Generate Domain**. That URL is the link for the team.
+
+### Render
+
+1. Go to <https://render.com>, sign in with GitHub.
+2. **New +** → **Blueprint** → choose this repo. `render.yaml` sets up the service and a 1 GB disk at `/var/data` (disks need the Starter plan).
+3. When it finishes, the service page shows the public URL.
+
+### Docker (own server / VPS)
+
+```bash
+docker build -t it-todo .
+docker run -d --name it-todo -p 3000:3000 -v it-todo-data:/data --restart unless-stopped it-todo
+```
+
+### Any other Node host
+
+Build command `npm install`, start command `npm start`, set `DATA_DIR` to a persistent path.
 
 ## Install as an app
 

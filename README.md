@@ -12,7 +12,7 @@ Works in any browser and installs as an app on phones and desktops (PWA). Everyo
 
 - No login or sign-up: open the link and start working straight away
 
-- Title, details, category (hardware, software, network, account, email, printer, ERP, other), priority, assignee, requester, due date
+- Title, details, category (Sage, Exact, network, account, email, printer, ERP, other), priority, assignee, requester, due date
 - One-tap move between Upcoming → Current → Done
 - Filter by team member, full-text search, overdue / due-today highlighting
 - “Working as” picker so each person's edits are attributed

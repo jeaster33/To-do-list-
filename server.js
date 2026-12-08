@@ -11,7 +11,7 @@ const DB_FILE = path.join(DATA_DIR, 'db.json');
 
 const STATUSES = ['upcoming', 'current', 'done'];
 const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
-const CATEGORIES = ['hardware', 'software', 'network', 'account', 'email', 'printer', 'erp', 'other'];
+const CATEGORIES = ['sage', 'exact', 'network', 'account', 'email', 'printer', 'erp', 'other'];
 
 // ---------- tiny JSON "database" ----------
 let db = { version: 1, members: [], tasks: [] };

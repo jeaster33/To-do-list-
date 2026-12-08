@@ -7,7 +7,7 @@
 
 export const STATUSES = ['upcoming', 'current', 'done'];
 export const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
-export const CATEGORIES = ['hardware', 'software', 'network', 'account', 'email', 'printer', 'erp', 'other'];
+export const CATEGORIES = ['sage', 'exact', 'network', 'account', 'email', 'printer', 'erp', 'other'];
 
 const now = () => new Date().toISOString();
 const clean = (v, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) : '');

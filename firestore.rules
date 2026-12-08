@@ -1,0 +1,19 @@
+rules_version = '2';
+// Simple shared list: anyone who has the app link can read and write.
+// Fine for an internal team list. Do NOT store passwords or other secrets in tasks.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tasks/{taskId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.status in ['upcoming', 'current', 'done'];
+      allow delete: if true;
+    }
+    match /meta/members {
+      allow read: if true;
+      allow write: if request.resource.data.names is list && request.resource.data.names.size() <= 20;
+    }
+  }
+}

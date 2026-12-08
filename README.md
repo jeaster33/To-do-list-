@@ -30,7 +30,29 @@ Open <http://localhost:3000>. Teammates on the same network can open `http://<yo
 
 Set `PORT` or `DATA_DIR` environment variables to change the port or where `db.json` is stored.
 
-## Deploy (so the team can use it anywhere)
+## Free hosting: GitHub Pages + Firebase (recommended)
+
+No server to pay for. The pages are served by GitHub Pages and the shared task list lives in Firebase Firestore (Google's free tier, no card needed, updates in real time).
+
+**A. Turn on GitHub Pages (once)**
+
+1. On GitHub open the repo → **Settings** → **Pages**.
+2. Under *Build and deployment* set **Source** to **GitHub Actions**.
+3. The workflow in `.github/workflows/pages.yml` publishes the `public/` folder on every push. The link is `https://<your-username>.github.io/<repo-name>/`.
+
+**B. Create the free Firebase database (once)**
+
+1. Go to <https://console.firebase.google.com> → **Add project** (any name, Google Analytics can be off).
+2. In the project: **Build → Firestore Database → Create database** → *Start in production mode* → pick a region near you.
+3. Open the **Rules** tab, replace everything with the contents of `firestore.rules`, click **Publish**.
+4. Click the gear → **Project settings** → *Your apps* → **</>** (Web) → register an app (no hosting needed). Copy the `firebaseConfig` block it shows.
+5. Paste it into `public/config.js` as the value of `firebase`, commit and push. The Pages workflow redeploys automatically.
+
+That's it. Open the Pages link on any phone or PC. Everyone with the link shares the same list.
+
+> The Firebase web config is public by design; the rules file is what controls access. The rules allow anyone with the link to read and write, which is fine for an internal team list. Don't store passwords in tasks.
+
+## Deploy with the Node server (paid hosts / own server)
 
 The task data is one JSON file, so the host must give the app a **persistent volume** and `DATA_DIR` must point at it. Without that, every redeploy wipes the list.
 

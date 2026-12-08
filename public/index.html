@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>IT Support To-Do</title>
-  <meta name="description" content="Shared to-do list for the IT support team: current, upcoming and completed work.">
+  <meta name="description" content="Shared to-do list for the IT support team: current, on-hold and completed work.">
   <meta name="theme-color" content="#74CBCD">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -21,7 +21,7 @@
         <img src="icons/icon.svg" alt="" width="32" height="32">
         <div>
           <h1>IT Support To-Do</h1>
-          <p class="brand-sub">Current · upcoming · completed work</p>
+          <p class="brand-sub">Current · on hold · completed work</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -38,7 +38,7 @@
   <main class="container">
     <nav class="tabs" role="tablist" aria-label="Task lists">
       <button class="tab" role="tab" data-status="current" aria-selected="true">Current <span class="count" id="count-current">0</span></button>
-      <button class="tab" role="tab" data-status="upcoming">Upcoming <span class="count" id="count-upcoming">0</span></button>
+      <button class="tab" role="tab" data-status="upcoming">On hold <span class="count" id="count-upcoming">0</span></button>
       <button class="tab" role="tab" data-status="done">Done <span class="count" id="count-done">0</span></button>
     </nav>
 
@@ -64,10 +64,13 @@
       <label>Details
         <textarea name="details" rows="3" maxlength="4000" placeholder="Steps, ticket number, notes…"></textarea>
       </label>
+      <label id="holdReasonField" hidden>Reason for hold
+        <input name="holdReason" maxlength="500" placeholder="e.g. waiting for vendor reply / user on leave" autocomplete="off">
+      </label>
       <div class="grid2">
         <label>Status
           <select name="status">
-            <option value="upcoming">Upcoming</option>
+            <option value="upcoming">On hold</option>
             <option value="current">Current</option>
             <option value="done">Done</option>
           </select>

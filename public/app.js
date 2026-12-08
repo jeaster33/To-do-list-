@@ -7,7 +7,7 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const LABELS = {
   category: { sage: 'Sage', exact: 'Exact', network: 'Network', account: 'Account / access', email: 'Email', printer: 'Printer', erp: 'ERP', other: 'Other', hardware: 'Hardware', software: 'Software' }, // last two: labels for tasks created before the rename
   priority: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' },
-  status: { upcoming: 'Upcoming', current: 'Current', done: 'Done' },
+  status: { upcoming: 'On hold', current: 'Current', done: 'Done' },
 };
 const PRIORITY_RANK = { urgent: 0, high: 1, normal: 2, low: 3 };
 
@@ -89,6 +89,7 @@ function renderCard(task) {
       task.assignee ? el('span', { class: 'avatar', title: task.assignee }, initials(task.assignee)) : null,
     ),
     task.details ? el('p', { class: 'card-details' }, task.details) : null,
+    task.status === 'upcoming' && task.holdReason ? el('p', { class: 'hold-reason' }, `⏸ On hold: ${task.holdReason}`) : null,
     el('div', { class: 'meta' },
       el('span', { class: 'tag' }, LABELS.category[task.category] || task.category),
       el('span', { class: `tag prio-${task.priority}` }, LABELS.priority[task.priority]),
@@ -100,7 +101,7 @@ function renderCard(task) {
     el('div', { class: 'card-actions' },
       moveBtn('current', '▶ Start'),
       moveBtn('done', '✓ Done'),
-      moveBtn('upcoming', '↺ Upcoming'),
+      moveBtn('upcoming', '⏸ On hold'),
       el('button', { class: 'btn btn-sm btn-ghost', type: 'button', onclick: () => openTaskDialog(task) }, 'Edit'),
     ),
   );
@@ -165,8 +166,15 @@ function toast(msg) {
 }
 
 async function moveTask(task, status) {
+  const changes = { ...task, status };
+  if (status === 'upcoming') {
+    const reason = prompt('Why is this task on hold?', task.holdReason || '');
+    if (reason === null) return;
+    if (!reason.trim()) { toast('A reason is required to put a task on hold'); return; }
+    changes.holdReason = reason.trim();
+  }
   try {
-    await store.updateTask(task.id, { ...task, status }, state.me);
+    await store.updateTask(task.id, changes, state.me);
     toast(`Moved to ${LABELS.status[status]}`);
   } catch (err) { toast(`Error: ${err.message}`); }
 }
@@ -181,15 +189,24 @@ function openTaskDialog(task) {
   fillMemberSelect($('#assigneeSelect'), task ? task.assignee : state.me, 'Unassigned');
   taskForm.elements.id.value = task ? task.id : '';
   if (task) {
-    for (const k of ['title', 'details', 'status', 'priority', 'category', 'requester', 'dueDate']) {
+    for (const k of ['title', 'details', 'status', 'priority', 'category', 'requester', 'dueDate', 'holdReason']) {
       taskForm.elements[k].value = task[k] || '';
     }
   } else {
     taskForm.elements.status.value = state.tab === 'done' ? 'upcoming' : state.tab;
   }
+  syncHoldReasonField();
   taskDialog.showModal();
   taskForm.elements.title.focus();
 }
+
+// Show the "Reason for hold" field only when the status is On hold, and require it then.
+function syncHoldReasonField() {
+  const onHold = taskForm.elements.status.value === 'upcoming';
+  $('#holdReasonField').hidden = !onHold;
+  taskForm.elements.holdReason.required = onHold;
+}
+taskForm.elements.status.addEventListener('change', syncHoldReasonField);
 
 taskForm.addEventListener('submit', async (e) => {
   e.preventDefault();

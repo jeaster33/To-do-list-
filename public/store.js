@@ -29,6 +29,7 @@ export function sanitizeTask(input, existing, by) {
     assignee: input.assignee !== undefined ? clean(input.assignee, 60) : base.assignee || '',
     requester: input.requester !== undefined ? clean(input.requester, 120) : base.requester || '',
     dueDate: input.dueDate !== undefined ? clean(input.dueDate, 10) : base.dueDate || '',
+    holdReason: input.holdReason !== undefined ? clean(input.holdReason, 500) : base.holdReason || '',
     createdAt: base.createdAt || now(),
     createdBy: base.createdBy || clean(by, 60),
     updatedAt: now(),
@@ -37,6 +38,7 @@ export function sanitizeTask(input, existing, by) {
   };
   if (status === 'done' && !task.completedAt) task.completedAt = now();
   if (status !== 'done') task.completedAt = null;
+  if (status !== 'upcoming') task.holdReason = '';
   return task;
 }
 

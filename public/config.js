@@ -9,14 +9,13 @@
  * The Firebase web config is not a secret; it is safe to commit.
  */
 window.APP_CONFIG = {
-  firebase: null,
-  // Example:
-  // firebase: {
-  //   apiKey: "AIza...",
-  //   authDomain: "your-project.firebaseapp.com",
-  //   projectId: "your-project",
-  //   storageBucket: "your-project.appspot.com",
-  //   messagingSenderId: "1234567890",
-  //   appId: "1:1234567890:web:abcdef"
-  // },
+  firebase: {
+    apiKey: "AIzaSyBmn2BHJUJ5_zPKnf7AkemNkK9WzRb14U4",
+    authDomain: "to-do-list-uzma.firebaseapp.com",
+    projectId: "to-do-list-uzma",
+    storageBucket: "to-do-list-uzma.firebasestorage.app",
+    messagingSenderId: "1010152598940",
+    appId: "1:1010152598940:web:885d0f347afd3972f2ac59",
+    measurementId: "G-12BDGBZT6R"
+  }
 };

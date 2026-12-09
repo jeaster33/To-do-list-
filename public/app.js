@@ -161,7 +161,6 @@ function render() {
   for (const status of Object.keys(LABELS.status)) {
     const list = visibleTasks(status);
     $(`#list-${status}`).replaceChildren(...list.map(renderCard));
-    $(`#colcount-${status}`).textContent = list.length;
     const empty = $(`#empty-${status}`);
     empty.hidden = list.length > 0;
     if (!list.length) {

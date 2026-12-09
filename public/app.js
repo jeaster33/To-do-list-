@@ -17,7 +17,9 @@ const state = {
   view: localStorage.getItem('view') || 'current', // current | upcoming | done | board (board is web only)
   assignee: localStorage.getItem('filterAssignee') || '',
   search: '',
-  date: '',
+  dateFrom: '',
+  dateTo: '',
+  expandedId: null, // task whose action buttons are shown
   me: localStorage.getItem('me') || '',
   online: true,
   error: null,
@@ -45,22 +47,22 @@ function dueClass(task) {
   return '';
 }
 
-// A task matches the date filter if it is due, was added, or was completed on that day.
-function matchesDate(task, day) {
-  const toDay = (iso) => (iso ? iso.slice(0, 10) : '');
+// A task matches the date filter if its due, added or completed date falls inside the chosen range.
+function matchesDate(task, from, to) {
   const local = (iso) => {
     if (!iso) return '';
     const d = new Date(iso);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
-  return toDay(task.dueDate) === day || local(task.createdAt) === day || local(task.completedAt) === day;
+  const inRange = (day) => Boolean(day) && (!from || day >= from) && (!to || day <= to);
+  return inRange(task.dueDate ? task.dueDate.slice(0, 10) : '') || inRange(local(task.createdAt)) || inRange(local(task.completedAt));
 }
 
 function visibleTasks(status) {
   const q = state.search.trim().toLowerCase();
   let list = state.tasks.filter((t) => t.status === status);
   if (state.assignee) list = list.filter((t) => t.assignee === state.assignee);
-  if (state.date) list = list.filter((t) => matchesDate(t, state.date));
+  if (state.dateFrom || state.dateTo) list = list.filter((t) => matchesDate(t, state.dateFrom, state.dateTo));
   if (q) {
     list = list.filter((t) => [t.title, t.details, t.requester, t.assignee, LABELS.category[t.category]]
       .some((v) => (v || '').toLowerCase().includes(q)));
@@ -92,30 +94,24 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-function checkIcon() {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  p.setAttribute('d', 'm6 12 4 4 8-8');
-  svg.append(p);
-  return svg;
-}
-
 function renderCard(task) {
   const moveBtn = (status, label) => task.status === status ? null
     : el('button', { class: 'btn btn-sm', type: 'button', onclick: () => moveTask(task, status) }, label);
   const done = task.status === 'done';
+  const expanded = state.expandedId === task.id;
 
-  return el('div', { class: `card prio-${task.priority} ${done ? 'is-done' : ''}` },
-    el('button', {
-      class: 'check', type: 'button',
-      title: done ? 'Mark as current again' : 'Mark as done',
-      'aria-label': done ? 'Reopen task' : 'Complete task',
-      onclick: () => moveTask(task, done ? 'current' : 'done'),
-    }, checkIcon()),
+  return el('div', {
+    class: `card prio-${task.priority} ${done ? 'is-done' : ''} ${expanded ? 'expanded' : ''}`,
+    title: expanded ? '' : 'Click to show actions',
+    onclick: (e) => {
+      if (e.target.closest('button')) return; // buttons inside the card do their own thing
+      state.expandedId = expanded ? null : task.id;
+      render();
+    },
+  },
     el('div', { class: 'card-body' },
     el('div', { class: 'card-head' },
-      el('div', { class: 'card-title', onclick: () => openTaskDialog(task) }, task.title),
+      el('div', { class: 'card-title' }, task.title),
       task.assignee ? el('span', { class: 'avatar', title: task.assignee }, initials(task.assignee)) : null,
     ),
     task.details ? el('p', { class: 'card-details' }, task.details) : null,
@@ -161,7 +157,7 @@ function render() {
   fillMemberSelect($('#meSelect'), state.me, 'Choose…');
   fillMemberSelect($('#assigneeSelect'), $('#assigneeSelect').value, 'Unassigned');
 
-  const filtered = Boolean(state.search.trim() || state.assignee || state.date);
+  const filtered = Boolean(state.search.trim() || state.assignee || state.dateFrom || state.dateTo);
   for (const status of Object.keys(LABELS.status)) {
     const list = visibleTasks(status);
     $(`#list-${status}`).replaceChildren(...list.map(renderCard));
@@ -179,7 +175,12 @@ function render() {
     }
   }
   $$('.column').forEach((c) => c.classList.toggle('active', c.dataset.status === activeStatus()));
-  $('#dateClear').hidden = !state.date;
+  const dateActive = Boolean(state.dateFrom || state.dateTo);
+  $('#dateDot').hidden = !dateActive;
+  $('#dateBtn').classList.toggle('active', dateActive);
+  $('#dateBtn').title = dateActive
+    ? `Showing ${state.dateFrom ? 'from ' + fmtDate(state.dateFrom) : ''}${state.dateFrom && state.dateTo ? ' ' : ''}${state.dateTo ? 'to ' + fmtDate(state.dateTo) : ''}`
+    : 'Filter by date range';
 
   const sync = $('#syncState');
   sync.textContent = state.online ? '● live' : '● offline';
@@ -279,8 +280,34 @@ $('#cancelBtn').addEventListener('click', () => taskDialog.close());
 $('#addBtn').addEventListener('click', () => openTaskDialog(null));
 $$('.add-row').forEach((b) => b.addEventListener('click', () => openTaskDialog(null, b.dataset.status)));
 
-$('#dateFilter').addEventListener('change', (e) => { state.date = e.target.value; render(); });
-$('#dateClear').addEventListener('click', () => { state.date = ''; $('#dateFilter').value = ''; render(); });
+const datePop = $('#datePop');
+function toggleDatePop(open) {
+  datePop.hidden = !open;
+  $('#dateBtn').setAttribute('aria-expanded', String(open));
+  if (open) {
+    $('#dateFrom').value = state.dateFrom;
+    $('#dateTo').value = state.dateTo;
+    $('#dateFrom').focus();
+  }
+}
+$('#dateBtn').addEventListener('click', () => toggleDatePop(datePop.hidden));
+$('#dateApply').addEventListener('click', () => {
+  let from = $('#dateFrom').value, to = $('#dateTo').value;
+  if (from && to && from > to) [from, to] = [to, from];
+  state.dateFrom = from; state.dateTo = to;
+  toggleDatePop(false);
+  render();
+});
+$('#dateClear').addEventListener('click', () => {
+  state.dateFrom = ''; state.dateTo = '';
+  $('#dateFrom').value = ''; $('#dateTo').value = '';
+  toggleDatePop(false);
+  render();
+});
+document.addEventListener('click', (e) => {
+  if (!datePop.hidden && !e.target.closest('.date-filter')) toggleDatePop(false);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !datePop.hidden) toggleDatePop(false); });
 
 const teamDialog = $('#teamDialog');
 const teamForm = $('#teamForm');

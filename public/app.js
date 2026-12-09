@@ -17,6 +17,7 @@ const state = {
   tab: localStorage.getItem('tab') || 'current',
   assignee: localStorage.getItem('filterAssignee') || '',
   search: '',
+  date: '',
   me: localStorage.getItem('me') || '',
   online: true,
   error: null,
@@ -44,15 +45,27 @@ function dueClass(task) {
   return '';
 }
 
-function visibleTasks() {
+// A task matches the date filter if it is due, was added, or was completed on that day.
+function matchesDate(task, day) {
+  const toDay = (iso) => (iso ? iso.slice(0, 10) : '');
+  const local = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  return toDay(task.dueDate) === day || local(task.createdAt) === day || local(task.completedAt) === day;
+}
+
+function visibleTasks(status) {
   const q = state.search.trim().toLowerCase();
-  let list = state.tasks.filter((t) => t.status === state.tab);
+  let list = state.tasks.filter((t) => t.status === status);
   if (state.assignee) list = list.filter((t) => t.assignee === state.assignee);
+  if (state.date) list = list.filter((t) => matchesDate(t, state.date));
   if (q) {
     list = list.filter((t) => [t.title, t.details, t.requester, t.assignee, LABELS.category[t.category]]
       .some((v) => (v || '').toLowerCase().includes(q)));
   }
-  if (state.tab === 'done') {
+  if (status === 'done') {
     list.sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
   } else {
     list.sort((a, b) => {
@@ -122,19 +135,25 @@ function render() {
   fillMemberSelect($('#meSelect'), state.me, 'Choose…');
   fillMemberSelect($('#assigneeSelect'), $('#assigneeSelect').value, 'Unassigned');
 
-  const list = visibleTasks();
-  $('#list').replaceChildren(...list.map(renderCard));
-  const empty = $('#empty');
-  empty.hidden = list.length > 0;
-  if (!list.length) {
-    empty.textContent = state.error
-      ? `Cannot load tasks: ${state.error}`
-      : state.tasks.length === 0
-        ? (state.members.length === 0
-          ? 'No tasks yet. Tap + to add the first one. Tip: use the Team button to add your names so tasks can be assigned.'
-          : 'No tasks yet. Tap + to add the first one.')
-        : `Nothing in “${LABELS.status[state.tab]}” for this filter.`;
+  const filtered = Boolean(state.search.trim() || state.assignee || state.date);
+  for (const status of Object.keys(LABELS.status)) {
+    const list = visibleTasks(status);
+    $(`#list-${status}`).replaceChildren(...list.map(renderCard));
+    $(`#colcount-${status}`).textContent = list.length;
+    const empty = $(`#empty-${status}`);
+    empty.hidden = list.length > 0;
+    if (!list.length) {
+      empty.textContent = state.error
+        ? `Cannot load tasks: ${state.error}`
+        : state.tasks.length === 0
+          ? (state.members.length === 0
+            ? 'No tasks yet. Tap + to add the first one. Tip: use the Team button to add your names so tasks can be assigned.'
+            : 'No tasks yet. Tap + to add the first one.')
+          : filtered ? `Nothing in “${LABELS.status[status]}” for this filter.` : `Nothing in “${LABELS.status[status]}”.`;
+    }
   }
+  $$('.column').forEach((c) => c.classList.toggle('active', c.dataset.status === state.tab));
+  $('#dateClear').hidden = !state.date;
 
   const sync = $('#syncState');
   sync.textContent = state.online ? '● live' : '● offline';
@@ -182,7 +201,7 @@ async function moveTask(task, status) {
 const taskDialog = $('#taskDialog');
 const taskForm = $('#taskForm');
 
-function openTaskDialog(task) {
+function openTaskDialog(task, presetStatus) {
   taskForm.reset();
   $('#dialogTitle').textContent = task ? 'Edit task' : 'New task';
   $('#deleteBtn').hidden = !task;
@@ -193,7 +212,8 @@ function openTaskDialog(task) {
       taskForm.elements[k].value = task[k] || '';
     }
   } else {
-    taskForm.elements.status.value = state.tab === 'done' ? 'upcoming' : state.tab;
+    const preset = presetStatus || state.tab;
+    taskForm.elements.status.value = preset === 'done' ? 'current' : preset;
   }
   syncHoldReasonField();
   taskDialog.showModal();
@@ -231,6 +251,10 @@ $('#deleteBtn').addEventListener('click', async () => {
 
 $('#cancelBtn').addEventListener('click', () => taskDialog.close());
 $('#addBtn').addEventListener('click', () => openTaskDialog(null));
+$$('.column-add').forEach((b) => b.addEventListener('click', () => openTaskDialog(null, b.dataset.status)));
+
+$('#dateFilter').addEventListener('change', (e) => { state.date = e.target.value; render(); });
+$('#dateClear').addEventListener('click', () => { state.date = ''; $('#dateFilter').value = ''; render(); });
 
 const teamDialog = $('#teamDialog');
 const teamForm = $('#teamForm');

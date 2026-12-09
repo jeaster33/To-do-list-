@@ -43,12 +43,43 @@
     </nav>
 
     <section class="toolbar">
-      <input type="search" id="search" placeholder="Search title, details, requester…" aria-label="Search tasks">
+      <div class="toolbar-row">
+        <input type="search" id="search" placeholder="Search title, details, requester…" aria-label="Search tasks">
+        <label class="date-filter" title="Show only tasks due, added or completed on this day">
+          <span class="date-icon" aria-hidden="true">📅</span>
+          <input type="date" id="dateFilter" aria-label="Filter by date">
+          <button type="button" class="date-clear" id="dateClear" aria-label="Clear date filter" hidden>✕</button>
+        </label>
+      </div>
       <div class="chips" id="assigneeChips" aria-label="Filter by assignee"></div>
     </section>
 
-    <section id="list" class="list" aria-live="polite"></section>
-    <p class="empty" id="empty" hidden></p>
+    <section class="board" id="board" aria-live="polite">
+      <section class="column" data-status="current">
+        <header class="column-head">
+          <h2>Current <span class="count" id="colcount-current">0</span></h2>
+          <button type="button" class="btn btn-sm column-add" data-status="current">+ Add</button>
+        </header>
+        <div class="column-list" id="list-current"></div>
+        <p class="empty" id="empty-current" hidden></p>
+      </section>
+      <section class="column" data-status="upcoming">
+        <header class="column-head">
+          <h2>Pending <span class="count" id="colcount-upcoming">0</span></h2>
+          <button type="button" class="btn btn-sm column-add" data-status="upcoming">+ Add</button>
+        </header>
+        <div class="column-list" id="list-upcoming"></div>
+        <p class="empty" id="empty-upcoming" hidden></p>
+      </section>
+      <section class="column" data-status="done">
+        <header class="column-head">
+          <h2>Done <span class="count" id="colcount-done">0</span></h2>
+          <button type="button" class="btn btn-sm column-add" data-status="done">+ Add</button>
+        </header>
+        <div class="column-list" id="list-done"></div>
+        <p class="empty" id="empty-done" hidden></p>
+      </section>
+    </section>
   </main>
 
   <button class="fab" id="addBtn" type="button" aria-label="Add task">+</button>

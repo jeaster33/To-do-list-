@@ -14,7 +14,7 @@ const PRIORITY_RANK = { urgent: 0, high: 1, normal: 2, low: 3 };
 const state = {
   members: [],
   tasks: [],
-  tab: localStorage.getItem('tab') || 'current',
+  view: localStorage.getItem('view') || 'current', // current | upcoming | done | board (board is web only)
   assignee: localStorage.getItem('filterAssignee') || '',
   search: '',
   date: '',
@@ -92,11 +92,28 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+function checkIcon() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', 'm6 12 4 4 8-8');
+  svg.append(p);
+  return svg;
+}
+
 function renderCard(task) {
   const moveBtn = (status, label) => task.status === status ? null
     : el('button', { class: 'btn btn-sm', type: 'button', onclick: () => moveTask(task, status) }, label);
+  const done = task.status === 'done';
 
-  return el('div', { class: `card prio-${task.priority} ${task.status === 'done' ? 'is-done' : ''}` },
+  return el('div', { class: `card prio-${task.priority} ${done ? 'is-done' : ''}` },
+    el('button', {
+      class: 'check', type: 'button',
+      title: done ? 'Mark as current again' : 'Mark as done',
+      'aria-label': done ? 'Reopen task' : 'Complete task',
+      onclick: () => moveTask(task, done ? 'current' : 'done'),
+    }, checkIcon()),
+    el('div', { class: 'card-body' },
     el('div', { class: 'card-head' },
       el('div', { class: 'card-title', onclick: () => openTaskDialog(task) }, task.title),
       task.assignee ? el('span', { class: 'avatar', title: task.assignee }, initials(task.assignee)) : null,
@@ -117,19 +134,28 @@ function renderCard(task) {
       moveBtn('upcoming', '⏸ Pending'),
       el('button', { class: 'btn btn-sm btn-ghost', type: 'button', onclick: () => openTaskDialog(task) }, 'Edit'),
     ),
+    ),
   );
 }
+
+const isPhone = () => window.matchMedia('(max-width: 899px)').matches;
+// On phones there is no board view; show the Current list instead.
+const activeStatus = () => (state.view === 'board' && isPhone() ? 'current' : state.view);
 
 function render() {
   for (const s of Object.keys(LABELS.status)) {
     $(`#count-${s}`).textContent = state.tasks.filter((t) => t.status === s).length;
   }
-  $$('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.status === state.tab));
+  const selected = isPhone() ? activeStatus() : state.view;
+  $$('.nav-item').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === selected));
+  document.body.classList.toggle('view-board', state.view === 'board');
 
   const chips = $('#assigneeChips');
   chips.replaceChildren(
-    el('button', { class: `chip ${state.assignee === '' ? 'active' : ''}`, type: 'button', onclick: () => setAssignee('') }, 'Everyone'),
-    ...state.members.map((m) => el('button', { class: `chip ${state.assignee === m ? 'active' : ''}`, type: 'button', onclick: () => setAssignee(m) }, m)),
+    el('button', { class: `chip ${state.assignee === '' ? 'active' : ''}`, type: 'button', onclick: () => setAssignee('') },
+      el('span', { class: 'avatar' }, '∗'), el('span', { class: 'chip-label' }, 'Everyone')),
+    ...state.members.map((m) => el('button', { class: `chip ${state.assignee === m ? 'active' : ''}`, type: 'button', onclick: () => setAssignee(m) },
+      el('span', { class: 'avatar' }, initials(m)), el('span', { class: 'chip-label' }, m))),
   );
 
   fillMemberSelect($('#meSelect'), state.me, 'Choose…');
@@ -152,7 +178,7 @@ function render() {
           : filtered ? `Nothing in “${LABELS.status[status]}” for this filter.` : `Nothing in “${LABELS.status[status]}”.`;
     }
   }
-  $$('.column').forEach((c) => c.classList.toggle('active', c.dataset.status === state.tab));
+  $$('.column').forEach((c) => c.classList.toggle('active', c.dataset.status === activeStatus()));
   $('#dateClear').hidden = !state.date;
 
   const sync = $('#syncState');
@@ -212,7 +238,7 @@ function openTaskDialog(task, presetStatus) {
       taskForm.elements[k].value = task[k] || '';
     }
   } else {
-    const preset = presetStatus || state.tab;
+    const preset = presetStatus || (state.view === 'board' ? 'current' : state.view);
     taskForm.elements.status.value = preset === 'done' ? 'current' : preset;
   }
   syncHoldReasonField();
@@ -251,7 +277,7 @@ $('#deleteBtn').addEventListener('click', async () => {
 
 $('#cancelBtn').addEventListener('click', () => taskDialog.close());
 $('#addBtn').addEventListener('click', () => openTaskDialog(null));
-$$('.column-add').forEach((b) => b.addEventListener('click', () => openTaskDialog(null, b.dataset.status)));
+$$('.add-row').forEach((b) => b.addEventListener('click', () => openTaskDialog(null, b.dataset.status)));
 
 $('#dateFilter').addEventListener('change', (e) => { state.date = e.target.value; render(); });
 $('#dateClear').addEventListener('click', () => { state.date = ''; $('#dateFilter').value = ''; render(); });
@@ -278,11 +304,12 @@ $('#meSelect').addEventListener('change', (e) => {
   localStorage.setItem('me', state.me);
 });
 
-$$('.tab').forEach((b) => b.addEventListener('click', () => {
-  state.tab = b.dataset.status;
-  localStorage.setItem('tab', state.tab);
+$$('.nav-item').forEach((b) => b.addEventListener('click', () => {
+  state.view = b.dataset.view;
+  localStorage.setItem('view', state.view);
   render();
 }));
+window.matchMedia('(max-width: 899px)').addEventListener('change', () => render());
 
 $('#search').addEventListener('input', (e) => { state.search = e.target.value; render(); });
 

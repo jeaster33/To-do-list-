@@ -309,7 +309,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !datePop.hidden) toggleDatePop(false); });
 
 // ---------- theme colour (saved per device) ----------
-const THEME_COLORS = { teal: '#74CBCD', pink: '#F2BDD2' };
+const THEME_COLORS = { teal: '#74CBCD', pink: '#F2BDD2', dark: '#0F4A78' };
 const themePop = $('#themePop');
 function applyTheme(name) {
   const theme = THEME_COLORS[name] ? name : 'teal';

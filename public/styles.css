@@ -96,6 +96,10 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand h1 { font-size: 1.15rem; font-weight: 700; }
+.logo { width: 32px; height: 32px; fill: var(--teal-400); stroke: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15)); }
+html[data-theme="pink"] .logo { fill: var(--teal-600); }
+.logo-tile { fill: var(--teal-50); }
+.logo-check { fill: none; stroke: var(--teal-900); stroke-width: 44; stroke-linecap: round; stroke-linejoin: round; }
 .brand-sub { font-size: 0.75rem; color: var(--teal-800); }
 .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .me-picker { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
@@ -286,7 +290,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   .brand { min-width: 220px; }
   .brand h1 { font-size: 1.35rem; }
   .brand-sub { display: none; }
-  .brand img { width: 36px; height: 36px; }
+  .brand .logo { width: 36px; height: 36px; }
   .toolbar-row { order: 0; width: auto; flex: 1; max-width: 640px; justify-content: flex-end; }
   .search-box { max-width: 420px; border-color: transparent; border-radius: 12px; }
   .search-box input { padding: 11px 0; }

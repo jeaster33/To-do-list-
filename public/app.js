@@ -308,6 +308,28 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !datePop.hidden) toggleDatePop(false); });
 
+// ---------- theme colour (saved per device) ----------
+const THEME_COLORS = { teal: '#74CBCD', pink: '#F2BDD2' };
+const themePop = $('#themePop');
+function applyTheme(name) {
+  const theme = THEME_COLORS[name] ? name : 'teal';
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem('theme', theme);
+  $('meta[name="theme-color"]').content = THEME_COLORS[theme];
+  $$('.theme-option').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === theme)));
+}
+function toggleThemePop(open) {
+  themePop.hidden = !open;
+  $('#themeBtn').setAttribute('aria-expanded', String(open));
+}
+$('#themeBtn').addEventListener('click', () => toggleThemePop(themePop.hidden));
+$$('.theme-option').forEach((b) => b.addEventListener('click', () => { applyTheme(b.dataset.theme); toggleThemePop(false); }));
+document.addEventListener('click', (e) => {
+  if (!themePop.hidden && !e.target.closest('.theme-picker')) toggleThemePop(false);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !themePop.hidden) toggleThemePop(false); });
+applyTheme(localStorage.getItem('theme') || 'teal');
+
 const teamDialog = $('#teamDialog');
 const teamForm = $('#teamForm');
 $('#teamBtn').addEventListener('click', () => {

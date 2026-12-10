@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ERP To-Do">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'teal';</script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -51,6 +52,16 @@
           <select id="meSelect" aria-label="Working as"></select>
         </label>
         <button class="btn btn-ghost" id="teamBtn" type="button" title="Team members">Team</button>
+        <div class="theme-picker">
+          <button type="button" class="icon-btn" id="themeBtn" aria-label="Theme colour" title="Theme colour" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2 0-.6-.3-1-.3-1.6 0-1 .8-1.4 1.8-1.4H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>
+          </button>
+          <div class="theme-pop" id="themePop" hidden>
+            <p class="date-pop-title">Theme colour</p>
+            <button type="button" class="theme-option" data-theme="teal"><span class="swatch swatch-teal"></span>Teal</button>
+            <button type="button" class="theme-option" data-theme="pink"><span class="swatch swatch-pink"></span>Pink</button>
+          </div>
+        </div>
         <span class="sync" id="syncState" title="Connection">● live</span>
       </div>
     </div>

@@ -19,9 +19,24 @@
   --danger: #C2473E;
   --warn: #D98A1F;
 
+  --shadow-rgb: 15, 63, 65;
   --radius: 14px;
-  --shadow: 0 2px 10px rgba(15, 63, 65, 0.08);
+  --shadow: 0 2px 10px rgba(var(--shadow-rgb), 0.08);
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Second theme: pink palette. The variable names stay the same so every rule below works for both. */
+html[data-theme="pink"] {
+  --teal-50: #F9F3F5;
+  --teal-100: #F9E4EC;
+  --teal-200: #FDCCE0;
+  --teal-400: #F2BDD2;
+  --teal-600: #C9789A;
+  --teal-800: #8E4A6B;
+  --teal-900: #4B2238;
+  --muted: #86607A;
+  --line: #F6E6EE;
+  --shadow-rgb: 75, 34, 56;
 }
 
 * { box-sizing: border-box; }
@@ -79,7 +94,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .date-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
 .date-pop {
   position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: 260px; background: #fff; border-radius: 14px;
-  box-shadow: 0 10px 30px rgba(15, 63, 65, 0.25); padding: 14px; display: grid; gap: 10px; color: var(--text);
+  box-shadow: 0 10px 30px rgba(var(--shadow-rgb), 0.25); padding: 14px; display: grid; gap: 10px; color: var(--text);
 }
 .date-pop[hidden] { display: none; }
 .date-pop-title { font-size: 0.78rem; color: var(--muted); }
@@ -88,6 +103,23 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .date-pop input[type="date"]:focus { outline: 2px solid var(--teal-400); outline-offset: 1px; }
 .date-pop-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .search-box:focus-within { outline: 2px solid var(--teal-400); outline-offset: 1px; }
+.theme-picker { position: relative; display: flex; }
+.theme-picker .icon-btn { width: 40px; height: 36px; border-color: var(--teal-600); }
+.theme-pop {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: 180px; background: #fff; border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(var(--shadow-rgb), 0.25); padding: 10px; display: grid; gap: 4px; color: var(--text);
+}
+.theme-pop[hidden] { display: none; }
+.theme-pop .date-pop-title { padding: 2px 6px 6px; }
+.theme-option {
+  display: flex; align-items: center; gap: 10px; border: 0; background: transparent; border-radius: 9px; padding: 8px 10px;
+  cursor: pointer; font-weight: 600; text-align: left;
+}
+.theme-option:hover { background: var(--teal-50); }
+.theme-option[aria-pressed="true"] { background: var(--teal-100); }
+.swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.08); }
+.swatch-teal { background: linear-gradient(135deg, #E0FCFC 0%, #A3E3EA 50%, #74CBCD 100%); }
+.swatch-pink { background: linear-gradient(135deg, #F9F3F5 0%, #FDCCE0 50%, #F2BDD2 100%); }
 
 /* ---------- Layout ---------- */
 .layout { max-width: 900px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
@@ -132,7 +164,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   background: var(--surface); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
   border-left: 5px solid var(--teal-400); display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
 }
-.card.expanded { box-shadow: 0 4px 16px rgba(15, 63, 65, 0.16); }
+.card.expanded { box-shadow: 0 4px 16px rgba(var(--shadow-rgb), 0.16); }
 .card.prio-high { border-left-color: var(--warn); }
 .card.prio-urgent { border-left-color: var(--danger); }
 .card.prio-low { border-left-color: var(--teal-200); }
@@ -171,16 +203,16 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .fab {
   position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); width: 58px; height: 58px; border-radius: 50%;
   border: 0; background: var(--teal-400); color: var(--teal-900); font-size: 2rem; line-height: 1;
-  box-shadow: 0 6px 18px rgba(15, 63, 65, 0.25); cursor: pointer;
+  box-shadow: 0 6px 18px rgba(var(--shadow-rgb), 0.25); cursor: pointer;
 }
 .fab:hover { background: var(--teal-600); color: #fff; }
 
 /* ---------- Dialogs ---------- */
 .dialog {
-  border: 0; border-radius: 18px; padding: 0; width: min(560px, calc(100vw - 24px)); box-shadow: 0 12px 40px rgba(15,63,65,0.3);
+  border: 0; border-radius: 18px; padding: 0; width: min(560px, calc(100vw - 24px)); box-shadow: 0 12px 40px rgba(var(--shadow-rgb),0.3);
   background: #fff; color: var(--text);
 }
-.dialog::backdrop { background: rgba(15, 63, 65, 0.45); }
+.dialog::backdrop { background: rgba(var(--shadow-rgb), 0.45); }
 .dialog form { padding: 20px; display: grid; gap: 12px; }
 .dialog h2 { font-size: 1.15rem; }
 .dialog label { display: grid; gap: 4px; font-size: 0.82rem; font-weight: 600; color: var(--teal-800); }
@@ -228,7 +260,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   .toolbar-row { order: 0; width: auto; flex: 1; max-width: 640px; justify-content: flex-end; }
   .search-box { max-width: 420px; border-color: transparent; border-radius: 12px; }
   .search-box input { padding: 11px 0; }
-  .icon-btn { border-color: transparent; border-radius: 12px; }
+  .toolbar-row .icon-btn { border-color: transparent; border-radius: 12px; }
   .topbar-actions { flex-wrap: nowrap; }
 
   /* sidebar + content as white panels on the teal background */

@@ -367,3 +367,15 @@ html[data-theme="pink"] .logo { fill: var(--teal-600); }
   .card-actions .btn-ghost { border-color: transparent; }
   .fab { display: none; }
 }
+
+/* ---------- Scrollbars follow the theme ---------- */
+* { scrollbar-width: thin; scrollbar-color: var(--teal-200) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--teal-200); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--teal-400); background-clip: padding-box; }
+*::-webkit-scrollbar-corner { background: transparent; }
+
+/* Native controls (date picker, dropdowns, scrollbars) render dark in dark mode */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] .me-picker select, html[data-theme="dark"] .dialog select { color: var(--text); }

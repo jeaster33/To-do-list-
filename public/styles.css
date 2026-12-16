@@ -382,4 +382,5 @@ html[data-theme="dark"] .me-picker select, html[data-theme="dark"] .dialog selec
 
 /* Category badge sits to the left of the title */
 .card-title-wrap { display: flex; align-items: flex-start; gap: 8px; min-width: 0; flex: 1; }
-.tag-category { flex: none; margin-top: 2px; white-space: nowrap; }
+.tag-category { flex: none; white-space: nowrap; background: transparent; padding: 0; color: var(--teal-600); font-weight: 700; font-size: 0.95rem; line-height: 1.3; }
+.tag-category::after { content: "·"; margin-left: 8px; color: var(--muted); font-weight: 400; }

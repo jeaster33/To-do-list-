@@ -379,3 +379,7 @@ html[data-theme="pink"] .logo { fill: var(--teal-600); }
 /* Native controls (date picker, dropdowns, scrollbars) render dark in dark mode */
 html[data-theme="dark"] { color-scheme: dark; }
 html[data-theme="dark"] .me-picker select, html[data-theme="dark"] .dialog select { color: var(--text); }
+
+/* Category badge sits to the left of the title */
+.card-title-wrap { display: flex; align-items: flex-start; gap: 8px; min-width: 0; flex: 1; }
+.tag-category { flex: none; margin-top: 2px; white-space: nowrap; }

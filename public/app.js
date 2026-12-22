@@ -5,7 +5,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const LABELS = {
-  category: { sage: 'Sage', exact: 'Exact', network: 'Network', account: 'Account / access', email: 'Email', printer: 'Printer', erp: 'ERP', other: 'Other', hardware: 'Hardware', software: 'Software' }, // last two: labels for tasks created before the rename
+  category: { sage: 'Sage', exact: 'Exact', network: 'Network', account: 'Account / access', email: 'Email', uzmacloud: 'Uzmacloud', erp: 'ERP', other: 'Other', hardware: 'Hardware', software: 'Software', printer: 'Printer' }, // last three: labels for tasks created before renames
   priority: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' },
   status: { upcoming: 'Pending', current: 'Current', done: 'Done' },
 };

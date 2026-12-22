@@ -12,7 +12,7 @@ Works in any browser and installs as an app on phones and desktops (PWA). Everyo
 
 - No login or sign-up: open the link and start working straight away
 
-- Title, details, category (Sage, Exact, network, account, email, printer, ERP, other), priority, assignee, requester, due date
+- Title, details, category (Sage, Exact, network, account, email, Uzmacloud, ERP, other), priority, assignee, requester, due date
 - One-tap move between Pending → Current → Done; marking a task pending asks for the reason, shown on the card
 - Filter by team member, full-text search, date-range filter (due, added or completed within the range), overdue / due-today highlighting
 - Web design on wide screens: white shell with sidebar navigation (Current, Pending, Done, Board with three columns) and team filter; phones use tabs and cards

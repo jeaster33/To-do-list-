@@ -32,6 +32,16 @@ function initials(name) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || '?';
 }
 
+// Each team member gets their own avatar colour (by position in the team list, so the first
+// few members always get distinct colours; names outside the list fall back to a name hash).
+const AVATAR_COLORS = ['#3182BC', '#E07A5F', '#6A994E', '#9B5DE5', '#F2A541', '#2A9D8F', '#D6457A', '#577590'];
+function avatarColor(name) {
+  let i = state.members.indexOf(name);
+  if (i < 0) { i = 0; for (const ch of name) i = (i * 31 + ch.charCodeAt(0)) >>> 0; }
+  return AVATAR_COLORS[i % AVATAR_COLORS.length];
+}
+const avatar = (name, extra = {}) => el('span', { class: 'avatar avatar-member', style: `background:${avatarColor(name)}`, ...extra }, initials(name));
+
 function fmtDate(iso) {
   if (!iso) return '';
   const d = new Date(iso.length === 10 ? iso + 'T00:00:00' : iso);
@@ -115,7 +125,7 @@ function renderCard(task) {
         el('span', { class: 'tag tag-category' }, LABELS.category[task.category] || task.category),
         el('div', { class: 'card-title' }, task.title),
       ),
-      task.assignee ? el('span', { class: 'avatar', title: task.assignee }, initials(task.assignee)) : null,
+      task.assignee ? avatar(task.assignee, { title: task.assignee }) : null,
     ),
     task.details ? el('p', { class: 'card-details' }, task.details) : null,
     task.status === 'upcoming' && task.holdReason ? el('p', { class: 'hold-reason' }, `Reason: ${task.holdReason}`) : null,
@@ -156,7 +166,7 @@ function render() {
     el('button', { class: `chip ${state.assignee === '' ? 'active' : ''}`, type: 'button', onclick: () => setAssignee('') },
       el('span', { class: 'avatar' }, '∗'), el('span', { class: 'chip-label' }, 'Everyone')),
     ...state.members.map((m) => el('button', { class: `chip ${state.assignee === m ? 'active' : ''}`, type: 'button', onclick: () => setAssignee(m) },
-      el('span', { class: 'avatar' }, initials(m)), el('span', { class: 'chip-label' }, m))),
+      avatar(m), el('span', { class: 'chip-label' }, m))),
   );
 
   fillMemberSelect($('#meSelect'), state.me, 'Choose…');

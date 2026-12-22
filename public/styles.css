@@ -217,6 +217,7 @@ html[data-theme="pink"] .logo { fill: var(--teal-600); }
   width: 26px; height: 26px; border-radius: 50%; background: var(--teal-400); color: var(--teal-900);
   display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; flex: none;
 }
+.avatar-member { color: #fff; }
 .due.overdue { color: var(--danger); font-weight: 700; }
 .due.today { color: var(--warn); font-weight: 700; }
 .card-actions { display: none; gap: 6px; flex-wrap: wrap; }
@@ -328,9 +329,10 @@ html[data-theme="pink"] .logo { fill: var(--teal-600); }
   .chips { flex-direction: column; gap: 2px; }
   .chip { border: 0; background: transparent; border-radius: 10px; padding: 8px 12px; font-size: 0.9rem; color: var(--text); width: 100%; text-align: left; }
   .chip .avatar { display: inline-flex; width: 24px; height: 24px; font-size: 0.65rem; background: var(--teal-100); color: var(--teal-800); }
+  .chip .avatar-member { color: #fff; }
   .chip:hover { background: var(--teal-50); }
   .chip.active { background: var(--teal-100); color: var(--teal-900); font-weight: 600; }
-  .chip.active .avatar { background: var(--teal-400); color: var(--teal-900); }
+  .chip.active .avatar:not(.avatar-member) { background: var(--teal-400); color: var(--teal-900); }
 
   /* single list view (Current / Pending / Done) */
   .board { gap: 0; }
@@ -358,13 +360,12 @@ html[data-theme="pink"] .logo { fill: var(--teal-600); }
   /* task rows */
   .card {
     background: var(--surface-2); border-radius: 10px; box-shadow: none; padding: 14px 16px; gap: 14px;
-    border: 1px solid var(--teal-100); border-left: 5px solid var(--teal-400);
+    border: 1px solid var(--surface-2); border-left: 5px solid var(--teal-400); box-shadow: var(--shadow);
   }
   .card.prio-high { border-left-color: var(--warn); }
   .card.prio-urgent { border-left-color: var(--danger); }
   .card.prio-low { border-left-color: var(--teal-200); }
-  .card:hover { background: var(--teal-50); }
-  .card.expanded { background: var(--teal-50); box-shadow: var(--shadow); }
+  .card:hover, .card.expanded { background: var(--teal-50); border-top-color: var(--teal-50); border-right-color: var(--teal-50); border-bottom-color: var(--teal-50); }
   .card-body { gap: 6px; }
   .card-title { font-weight: 500; font-size: 1rem; color: var(--text); }
   .card-title:hover { color: var(--teal-800); }

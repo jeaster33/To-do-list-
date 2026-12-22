@@ -119,12 +119,15 @@ function renderCard(task) {
     ),
     task.details ? el('p', { class: 'card-details' }, task.details) : null,
     task.status === 'upcoming' && task.holdReason ? el('p', { class: 'hold-reason' }, `Reason: ${task.holdReason}`) : null,
-    el('div', { class: 'meta' },
-      el('span', { class: `tag prio-${task.priority}` }, LABELS.priority[task.priority]),
-      task.assignee ? el('span', {}, `👤 ${task.assignee}`) : el('span', {}, 'Unassigned'),
+    // Priority, assignee and "added by" are details: shown only when the card is expanded.
+    el('div', { class: `meta ${!expanded && !task.requester && !task.dueDate && !(task.status === 'done' && task.completedAt) ? 'meta-empty' : ''}` },
+      el('span', { class: `tag prio-${task.priority} only-expanded` }, LABELS.priority[task.priority]),
+      el('span', { class: 'only-expanded' }, task.assignee ? `👤 ${task.assignee}` : 'Unassigned'),
       task.requester ? el('span', {}, `From: ${task.requester}`) : null,
       task.dueDate ? el('span', { class: `due ${dueClass(task)}` }, `Due ${fmtDate(task.dueDate)}`) : null,
-      task.status === 'done' && task.completedAt ? el('span', {}, `Done ${fmtDate(task.completedAt)}`) : el('span', {}, `Added ${fmtDate(task.createdAt)}${task.createdBy ? ' by ' + task.createdBy : ''}`),
+      task.status === 'done' && task.completedAt
+        ? el('span', {}, `Done ${fmtDate(task.completedAt)}`)
+        : el('span', { class: 'only-expanded' }, `Added ${fmtDate(task.createdAt)}${task.createdBy ? ' by ' + task.createdBy : ''}`),
     ),
     el('div', { class: 'card-actions' },
       moveBtn('current', '▶ Start'),

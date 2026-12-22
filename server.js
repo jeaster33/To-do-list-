@@ -11,7 +11,8 @@ const DB_FILE = path.join(DATA_DIR, 'db.json');
 
 const STATUSES = ['upcoming', 'current', 'done'];
 const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
-const CATEGORIES = ['sage', 'exact', 'network', 'account', 'email', 'uzmacloud', 'erp', 'other'];
+// Current categories first; the rest are kept so tasks saved under an old category can still be edited.
+const CATEGORIES = ['sage', 'globe', 'synergy', 'network', 'account', 'email', 'uzmacloud', 'other', 'exact', 'erp', 'hardware', 'software', 'printer'];
 
 // ---------- tiny JSON "database" ----------
 let db = { version: 1, members: [], tasks: [] };

@@ -7,7 +7,8 @@
 
 export const STATUSES = ['upcoming', 'current', 'done'];
 export const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
-export const CATEGORIES = ['sage', 'exact', 'network', 'account', 'email', 'uzmacloud', 'erp', 'other'];
+// Current categories first; the rest are kept so tasks saved under an old category can still be edited.
+export const CATEGORIES = ['sage', 'globe', 'synergy', 'network', 'account', 'email', 'uzmacloud', 'other', 'exact', 'erp', 'hardware', 'software', 'printer'];
 
 const now = () => new Date().toISOString();
 const clean = (v, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) : '');

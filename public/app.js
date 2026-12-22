@@ -5,7 +5,8 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const LABELS = {
-  category: { sage: 'Sage', exact: 'Exact', network: 'Network', account: 'Account / access', email: 'Email', uzmacloud: 'Uzmacloud', erp: 'ERP', other: 'Other', hardware: 'Hardware', software: 'Software', printer: 'Printer' }, // last three: labels for tasks created before renames
+  category: { sage: 'Sage', globe: 'Globe', synergy: 'Synergy', network: 'Network', account: 'Account / access', email: 'Email', uzmacloud: 'Uzmacloud', other: 'Other',
+    exact: 'Exact', erp: 'ERP', hardware: 'Hardware', software: 'Software', printer: 'Printer' }, // second line: labels for tasks created before the category list changed
   priority: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' },
   status: { upcoming: 'Pending', current: 'Current', done: 'Done' },
 };
@@ -248,7 +249,13 @@ function openTaskDialog(task, presetStatus) {
   $('#deleteBtn').hidden = !task;
   fillMemberSelect($('#assigneeSelect'), task ? task.assignee : state.me, 'Unassigned');
   taskForm.elements.id.value = task ? task.id : '';
+  const catSelect = taskForm.elements.category;
+  catSelect.querySelectorAll('option[data-legacy]').forEach((o) => o.remove());
   if (task) {
+    // A task saved under a category that no longer exists keeps it in the dropdown until the user picks another.
+    if (task.category && ![...catSelect.options].some((o) => o.value === task.category)) {
+      catSelect.append(el('option', { value: task.category, 'data-legacy': '1' }, `${LABELS.category[task.category] || task.category} (old)`));
+    }
     for (const k of ['title', 'details', 'status', 'priority', 'category', 'requester', 'dueDate', 'holdReason']) {
       taskForm.elements[k].value = task[k] || '';
     }

@@ -208,6 +208,10 @@ html[data-theme="pink"] .logo { fill: var(--teal-600); }
 .card-title { font-weight: 700; font-size: 1rem; line-height: 1.3; }
 .is-done .card-title { text-decoration: line-through; color: var(--muted); }
 .card-details { white-space: pre-wrap; color: var(--muted); font-size: 0.9rem; }
+/* collapsed cards only preview the first two lines of the description; click to read it all */
+.card:not(.expanded) .card-details {
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
 .hold-reason { font-size: 0.85rem; color: var(--teal-800); background: var(--teal-50); border-radius: 8px; padding: 6px 10px; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 0.78rem; color: var(--muted); align-items: center; }
 .tag { background: var(--teal-100); color: var(--teal-900); border-radius: 6px; padding: 2px 8px; font-weight: 600; }

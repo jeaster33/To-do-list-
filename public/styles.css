@@ -179,6 +179,7 @@ html[data-theme="pink"] .logo { fill: var(--teal-600); }
 /* Team filter: chips on phones */
 .sidebar { display: flex; flex-direction: column; gap: 14px; }
 .team-title { display: none; }
+.side-category { display: none; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip {
   border: 1px solid var(--teal-200); background: var(--surface); border-radius: 999px; padding: 6px 12px;
@@ -334,6 +335,14 @@ html[data-theme="pink"] .logo { fill: var(--teal-600); }
   .nav-board { display: flex; margin-top: 8px; border-top: 1px solid var(--teal-100); border-radius: 0 0 10px 10px; padding-top: 14px; }
 
   .team-title { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px 12px; }
+  .category-filter { display: none; } /* the sidebar has the category filter instead */
+  .side-category { display: block; }
+  .side-category select {
+    width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2);
+    color: var(--text); font-size: 0.9rem; cursor: pointer;
+  }
+  .side-category select.active { background: var(--teal-100); color: var(--teal-900); font-weight: 600; }
+  .side-category select:focus-visible { outline: 2px solid var(--teal-400); outline-offset: 1px; }
   .chips { flex-direction: column; gap: 2px; }
   .chip { border: 0; background: transparent; border-radius: 10px; padding: 8px 12px; font-size: 0.9rem; color: var(--text); width: 100%; text-align: left; }
   .chip .avatar { display: inline-flex; width: 24px; height: 24px; font-size: 0.65rem; background: var(--teal-100); color: var(--teal-800); }

@@ -212,18 +212,29 @@ function renderCategoryFilter() {
   const current = [...$('#taskForm').elements.category.options].filter((o) => !o.dataset.legacy).map((o) => o.value);
   const old = [...new Set(state.tasks.map((t) => t.category))].filter((c) => c && !current.includes(c));
   if (state.category && ![...current, ...old].includes(state.category)) old.push(state.category);
-  const option = (value, label) => el('button', {
+  const choices = [
+    ['', 'All categories'],
+    ...current.map((c) => [c, LABELS.category[c] || c]),
+    ...old.map((c) => [c, `${LABELS.category[c] || c} (old)`]),
+  ];
+  // web: dropdown in the sidebar
+  const select = $('#categorySelect');
+  select.replaceChildren(...choices.map(([value, label]) => el('option', { value }, label)));
+  select.value = state.category;
+  select.classList.toggle('active', Boolean(state.category));
+  // phones: tag button with a pop-up list
+  $('#categoryOptions').replaceChildren(...choices.map(([value, label]) => el('button', {
     class: 'theme-option', type: 'button', 'aria-pressed': String(state.category === value),
-    onclick: () => { state.category = value; toggleCategoryPop(false); render(); },
-  }, label);
-  $('#categoryOptions').replaceChildren(
-    option('', 'All categories'),
-    ...current.map((c) => option(c, LABELS.category[c] || c)),
-    ...old.map((c) => option(c, `${LABELS.category[c] || c} (old)`)),
-  );
+    onclick: () => { toggleCategoryPop(false); setCategory(value); },
+  }, label)));
   $('#categoryDot').hidden = !state.category;
   $('#categoryBtn').classList.toggle('active', Boolean(state.category));
   $('#categoryBtn').title = state.category ? `Showing ${LABELS.category[state.category] || state.category}` : 'Filter by category';
+}
+
+function setCategory(value) {
+  state.category = value;
+  render();
 }
 
 function fillMemberSelect(select, selected, placeholder) {
@@ -353,6 +364,7 @@ $('#cancelBtn').addEventListener('click', () => taskDialog.close());
 $('#addBtn').addEventListener('click', () => openTaskDialog(null));
 $$('.add-row').forEach((b) => b.addEventListener('click', () => openTaskDialog(null, b.dataset.status)));
 
+$('#categorySelect').addEventListener('change', (e) => setCategory(e.target.value));
 const categoryPop = $('#categoryPop');
 function toggleCategoryPop(open) {
   categoryPop.hidden = !open;

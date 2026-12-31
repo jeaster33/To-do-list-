@@ -30,6 +30,16 @@
           <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input type="search" id="search" placeholder="Search title, details, requester…" aria-label="Search tasks">
         </label>
+        <div class="category-filter">
+          <button type="button" class="icon-btn" id="categoryBtn" aria-label="Filter by category" title="Filter by category" aria-expanded="false">
+            <svg class="date-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6.6a2 2 0 0 0 .6 1.4l7.4 7.4a2 2 0 0 0 2.8 0l6.6-6.6a2 2 0 0 0 0-2.8L13 3.6a2 2 0 0 0-1.4-.6H5a2 2 0 0 0-2 2z"/><circle cx="8" cy="8" r="1.3"/></svg>
+            <span class="date-dot" id="categoryDot" hidden></span>
+          </button>
+          <div class="theme-pop category-pop" id="categoryPop" hidden>
+            <p class="date-pop-title">Show category</p>
+            <div id="categoryOptions"></div>
+          </div>
+        </div>
         <div class="date-filter">
           <button type="button" class="icon-btn" id="dateBtn" aria-label="Filter by date range" title="Filter by date range" aria-expanded="false">
             <svg class="date-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
@@ -135,6 +145,9 @@
       <label id="holdReasonField" hidden>Reason for pending
         <input name="holdReason" maxlength="500" placeholder="e.g. waiting for vendor reply / user on leave" autocomplete="off">
       </label>
+      <label id="resolutionField" hidden>Resolve method
+        <textarea name="resolution" rows="2" maxlength="2000" placeholder="How was it resolved? Leave as NA if nothing to add"></textarea>
+      </label>
       <div class="grid2">
         <label>Status
           <select name="status">
@@ -178,6 +191,22 @@
         <span class="spacer"></span>
         <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
         <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Asked when a task is marked done from its card -->
+  <dialog id="resolveDialog" class="dialog">
+    <form id="resolveForm" method="dialog">
+      <h2>Mark as done</h2>
+      <p class="hint" id="resolveTaskTitle"></p>
+      <label>Resolve method
+        <textarea name="resolution" rows="4" maxlength="2000" placeholder="How was it resolved? Leave as NA if nothing to add"></textarea>
+      </label>
+      <div class="dialog-actions">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="resolveCancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Mark done</button>
       </div>
     </form>
   </dialog>

@@ -117,7 +117,7 @@ html[data-theme="pink"] .logo { fill: var(--teal-600); }
 .search-box input:focus { outline: none; }
 ::placeholder { color: var(--muted); opacity: 0.45; }
 .search-icon, .date-icon { width: 18px; height: 18px; color: var(--teal-600); }
-.date-filter { position: relative; display: flex; }
+.date-filter, .category-filter { position: relative; display: flex; }
 .icon-btn {
   position: relative; width: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; color: var(--teal-600);
@@ -143,6 +143,8 @@ html[data-theme="pink"] .logo { fill: var(--teal-600); }
   box-shadow: 0 10px 30px rgba(var(--shadow-rgb), 0.25); padding: 10px; display: grid; gap: 4px; color: var(--text);
 }
 .theme-pop[hidden] { display: none; }
+.category-pop { width: 210px; max-height: min(70vh, 560px); overflow-y: auto; }
+#categoryOptions { display: grid; gap: 4px; }
 .theme-pop .date-pop-title { padding: 2px 6px 6px; }
 .theme-option {
   display: flex; align-items: center; gap: 10px; border: 0; background: transparent; border-radius: 9px; padding: 8px 10px;
@@ -213,6 +215,7 @@ html[data-theme="pink"] .logo { fill: var(--teal-600); }
   display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .hold-reason { font-size: 0.85rem; color: var(--teal-800); background: var(--teal-50); border-radius: 8px; padding: 6px 10px; }
+.resolution { white-space: pre-wrap; overflow-wrap: anywhere; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 0.78rem; color: var(--muted); align-items: center; }
 .tag { background: var(--teal-100); color: var(--teal-900); border-radius: 6px; padding: 2px 8px; font-weight: 600; }
 .tag.prio-urgent { background: #FBE4E2; color: var(--danger); }
@@ -258,6 +261,7 @@ html[data-theme="pink"] .logo { fill: var(--teal-600); }
 .dialog form { padding: 20px; display: grid; gap: 12px; }
 .dialog h2 { font-size: 1.15rem; }
 .dialog label { display: grid; gap: 4px; font-size: 0.82rem; font-weight: 600; color: var(--teal-800); }
+.dialog label[hidden] { display: none; }
 .dialog input, .dialog select, .dialog textarea {
   width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); font-weight: 400; color: var(--text);
 }

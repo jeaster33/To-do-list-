@@ -31,6 +31,7 @@ export function sanitizeTask(input, existing, by) {
     requester: input.requester !== undefined ? clean(input.requester, 120) : base.requester || '',
     dueDate: input.dueDate !== undefined ? clean(input.dueDate, 10) : base.dueDate || '',
     holdReason: input.holdReason !== undefined ? clean(input.holdReason, 500) : base.holdReason || '',
+    resolution: input.resolution !== undefined ? clean(input.resolution, 2000) : base.resolution || '',
     createdAt: base.createdAt || now(),
     createdBy: base.createdBy || clean(by, 60),
     updatedAt: now(),
@@ -39,6 +40,7 @@ export function sanitizeTask(input, existing, by) {
   };
   if (status === 'done' && !task.completedAt) task.completedAt = now();
   if (status !== 'done') task.completedAt = null;
+  if (status === 'done' && !task.resolution) task.resolution = 'NA'; // every done task has a resolve method
   if (status !== 'upcoming') task.holdReason = '';
   return task;
 }

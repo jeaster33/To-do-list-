@@ -14,7 +14,8 @@ Works in any browser and installs as an app on phones and desktops (PWA). Everyo
 
 - Title, details, category (Sage, Globe, Synergy, network, account, email, Uzmacloud, other), priority, assignee, requester, due date
 - One-tap move between Pending → Current → Done; marking a task pending asks for the reason, shown on the card
-- Filter by team member, full-text search, date-range filter (due, added or completed within the range), overdue / due-today highlighting
+- Marking a task done asks for the resolve method (how it was fixed, “NA” by default), shown when the done task is clicked and included in search
+- Filter by team member or category, full-text search, date-range filter (due, added or completed within the range), overdue / due-today highlighting
 - Web design on wide screens: white shell with sidebar navigation (Current, Pending, Done, Board with three columns) and team filter; phones use tabs and cards
 - “Working as” picker so each person's edits are attributed
 - Theme colour picker (teal, pink or dark), remembered per device

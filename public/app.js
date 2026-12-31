@@ -18,6 +18,7 @@ const state = {
   view: localStorage.getItem('view') || 'current', // current | upcoming | done | board (board is web only)
   assignee: localStorage.getItem('filterAssignee') || '',
   search: '',
+  category: '',
   dateFrom: '',
   dateTo: '',
   expandedId: null, // task whose action buttons are shown
@@ -73,9 +74,10 @@ function visibleTasks(status) {
   const q = state.search.trim().toLowerCase();
   let list = state.tasks.filter((t) => t.status === status);
   if (state.assignee) list = list.filter((t) => t.assignee === state.assignee);
+  if (state.category) list = list.filter((t) => t.category === state.category);
   if (state.dateFrom || state.dateTo) list = list.filter((t) => matchesDate(t, state.dateFrom, state.dateTo));
   if (q) {
-    list = list.filter((t) => [t.title, t.details, t.requester, t.assignee, LABELS.category[t.category]]
+    list = list.filter((t) => [t.title, t.details, t.requester, t.assignee, LABELS.category[t.category], t.status === 'done' ? t.resolution : '']
       .some((v) => (v || '').toLowerCase().includes(q)));
   }
   if (status === 'done') {
@@ -130,6 +132,7 @@ function renderCard(task) {
     ),
     task.details ? el('p', { class: 'card-details' }, task.details) : null,
     task.status === 'upcoming' && task.holdReason ? el('p', { class: 'hold-reason' }, `Reason: ${task.holdReason}`) : null,
+    done ? el('p', { class: 'hold-reason resolution only-expanded' }, `Resolve method: ${task.resolution || 'NA'}`) : null,
     // Priority, assignee, requester and "added by" are details: shown only when the card is expanded.
     el('div', { class: `meta ${!expanded && !task.dueDate && !(task.status === 'done' && task.completedAt) ? 'meta-empty' : ''}` },
       el('span', { class: `tag prio-${task.priority} only-expanded` }, LABELS.priority[task.priority]),
@@ -173,7 +176,7 @@ function render() {
   fillMemberSelect($('#meSelect'), state.me, 'Choose…');
   fillMemberSelect($('#assigneeSelect'), $('#assigneeSelect').value, 'Unassigned');
 
-  const filtered = Boolean(state.search.trim() || state.assignee || state.dateFrom || state.dateTo);
+  const filtered = Boolean(state.search.trim() || state.assignee || state.category || state.dateFrom || state.dateTo);
   for (const status of Object.keys(LABELS.status)) {
     const list = visibleTasks(status);
     $(`#list-${status}`).replaceChildren(...list.map(renderCard));
@@ -190,6 +193,7 @@ function render() {
     }
   }
   $$('.column').forEach((c) => c.classList.toggle('active', c.dataset.status === activeStatus()));
+  renderCategoryFilter();
   const dateActive = Boolean(state.dateFrom || state.dateTo);
   $('#dateDot').hidden = !dateActive;
   $('#dateBtn').classList.toggle('active', dateActive);
@@ -201,6 +205,25 @@ function render() {
   sync.textContent = state.online ? '● live' : '● offline';
   sync.title = state.error || (state.online ? 'Connected' : 'No connection');
   sync.classList.toggle('offline', !state.online);
+}
+
+// The choices come from the task form's category list, plus any old categories still used by a task.
+function renderCategoryFilter() {
+  const current = [...$('#taskForm').elements.category.options].filter((o) => !o.dataset.legacy).map((o) => o.value);
+  const old = [...new Set(state.tasks.map((t) => t.category))].filter((c) => c && !current.includes(c));
+  if (state.category && ![...current, ...old].includes(state.category)) old.push(state.category);
+  const option = (value, label) => el('button', {
+    class: 'theme-option', type: 'button', 'aria-pressed': String(state.category === value),
+    onclick: () => { state.category = value; toggleCategoryPop(false); render(); },
+  }, label);
+  $('#categoryOptions').replaceChildren(
+    option('', 'All categories'),
+    ...current.map((c) => option(c, LABELS.category[c] || c)),
+    ...old.map((c) => option(c, `${LABELS.category[c] || c} (old)`)),
+  );
+  $('#categoryDot').hidden = !state.category;
+  $('#categoryBtn').classList.toggle('active', Boolean(state.category));
+  $('#categoryBtn').title = state.category ? `Showing ${LABELS.category[state.category] || state.category}` : 'Filter by category';
 }
 
 function fillMemberSelect(select, selected, placeholder) {
@@ -227,7 +250,8 @@ function toast(msg) {
 }
 
 async function moveTask(task, status) {
-  const changes = { ...task, status };
+  if (status === 'done') { openResolveDialog(task); return; }
+  const changes = { status };
   if (status === 'upcoming') {
     const reason = prompt('Why is this task pending?', task.holdReason || '');
     if (reason === null) return;
@@ -239,6 +263,30 @@ async function moveTask(task, status) {
     toast(`Moved to ${LABELS.status[status]}`);
   } catch (err) { toast(`Error: ${err.message}`); }
 }
+
+// Marking a task done always asks how it was resolved; "NA" is filled in for when there is nothing to say.
+const resolveDialog = $('#resolveDialog');
+const resolveForm = $('#resolveForm');
+let resolvingId = null;
+function openResolveDialog(task) {
+  resolvingId = task.id;
+  $('#resolveTaskTitle').textContent = task.title;
+  const field = resolveForm.elements.resolution;
+  field.value = task.resolution || 'NA';
+  resolveDialog.showModal();
+  field.focus();
+  field.select(); // typing replaces the default
+}
+$('#resolveCancelBtn').addEventListener('click', () => resolveDialog.close());
+resolveForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const resolution = resolveForm.elements.resolution.value.trim() || 'NA';
+  try {
+    await store.updateTask(resolvingId, { status: 'done', resolution }, state.me);
+    resolveDialog.close();
+    toast(`Moved to ${LABELS.status.done}`);
+  } catch (err) { toast(`Error: ${err.message}`); }
+});
 
 const taskDialog = $('#taskDialog');
 const taskForm = $('#taskForm');
@@ -263,18 +311,22 @@ function openTaskDialog(task, presetStatus) {
     const preset = presetStatus || (state.view === 'board' ? 'current' : state.view);
     taskForm.elements.status.value = preset === 'done' ? 'current' : preset;
   }
-  syncHoldReasonField();
+  taskForm.elements.resolution.value = (task && task.resolution) || 'NA';
+  syncStatusFields();
   taskDialog.showModal();
   taskForm.elements.title.focus();
 }
 
-// Show the "Reason for pending" field only when the status is Pending, and require it then.
-function syncHoldReasonField() {
+// "Reason for pending" shows (and is required) only for Pending; "Resolve method" shows only for Done.
+function syncStatusFields() {
   const onHold = taskForm.elements.status.value === 'upcoming';
   $('#holdReasonField').hidden = !onHold;
   taskForm.elements.holdReason.required = onHold;
+  const isDone = taskForm.elements.status.value === 'done';
+  $('#resolutionField').hidden = !isDone;
+  taskForm.elements.resolution.disabled = !isDone; // disabled = not submitted
 }
-taskForm.elements.status.addEventListener('change', syncHoldReasonField);
+taskForm.elements.status.addEventListener('change', syncStatusFields);
 
 taskForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -300,6 +352,17 @@ $('#deleteBtn').addEventListener('click', async () => {
 $('#cancelBtn').addEventListener('click', () => taskDialog.close());
 $('#addBtn').addEventListener('click', () => openTaskDialog(null));
 $$('.add-row').forEach((b) => b.addEventListener('click', () => openTaskDialog(null, b.dataset.status)));
+
+const categoryPop = $('#categoryPop');
+function toggleCategoryPop(open) {
+  categoryPop.hidden = !open;
+  $('#categoryBtn').setAttribute('aria-expanded', String(open));
+}
+$('#categoryBtn').addEventListener('click', () => toggleCategoryPop(categoryPop.hidden));
+document.addEventListener('click', (e) => {
+  if (!categoryPop.hidden && !e.target.closest('.category-filter')) toggleCategoryPop(false);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !categoryPop.hidden) toggleCategoryPop(false); });
 
 const datePop = $('#datePop');
 function toggleDatePop(open) {
